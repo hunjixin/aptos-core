@@ -141,7 +141,7 @@ impl LocalSwarm {
             .with_num_validators(number_of_validators)
             .with_init_config(Some(Arc::new(move |index, config, base| {
                 // for local tests, turn off parallel execution:
-                config.execution.concurrency_level = 1;
+                config.execution.concurrency_level = 48;
 
                 // Single node orders blocks too fast which would trigger backpressure and stall for 1 sec
                 // which cause flakiness in tests.

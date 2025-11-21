@@ -688,7 +688,7 @@ impl<K: Hash + Clone + Debug + Eq, V: TransactionWrite + PartialEq> VersionedDat
                 &data,
                 &maybe_layout,
             );
-
+        
         // Asserted (local, easily checkable invariant), since affected dependencies are obtained
         // by calling split_off at txn_idx + 1.
         assert!(check_lowest_dependency_idx(&affected_dependencies, txn_idx).is_ok());

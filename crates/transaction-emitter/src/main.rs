@@ -12,7 +12,8 @@ use aptos_transaction_emitter_lib::{
 use aptos_transaction_workloads_lib::args::EmitWorkloadArgs;
 use clap::{Parser, Subcommand};
 use diag::diag;
-
+use log::{info, warn};
+use env_logger;
 #[derive(Parser, Debug)]
 struct Args {
     #[clap(subcommand)]
@@ -73,8 +74,10 @@ struct Diag {
 
 #[tokio::main]
 pub async fn main() -> Result<()> {
+    env_logger::init();
     Logger::builder().level(Level::Info).build();
 
+    info!("Starting Aptos Transaction Emitter");
     let args = Args::parse();
 
     // TODO: Check if I need DisplayChain here in the error case.

@@ -438,6 +438,11 @@ impl<'t> AccountMinter<'t> {
                 new_source_account.address(),
                 &self.txn_factory,
             );
+            info!(
+                "Creating new source account {}, try {}",
+                new_source_account.address(),
+                i
+            );
             if let Err(e) = txn_executor.execute_transactions(&[txn]).await {
                 error!(
                     "Couldn't create new source account, {:?}, try {}, retrying",

@@ -920,7 +920,11 @@ impl TxnEmitter {
         print_stats_interval: Option<u64>,
     ) -> Result<TxnStats> {
         let phases = emit_job_request.transaction_mix_per_phase.len();
-
+        info!(
+            "Emitting transactions for {} secs in {} phases",
+            duration.as_secs(),
+            phases
+        );
         let mut job = self
             .start_job(source_account, emit_job_request, phases)
             .await?;

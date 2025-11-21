@@ -37,6 +37,8 @@ pub async fn emit_transactions(
             .context("Failed to build cluster")?;
         emit_transactions_with_cluster(&cluster, emit_args, transaction_mix_per_phase).await
     } else {
+        info!("coordination_delay_between_instances is set to {:?}, so retrying on failure",
+            emit_args.coordination_delay_between_instances);
         let initial_delay_after_minting = emit_args.coordination_delay_between_instances.unwrap();
         let start_time = Instant::now();
         let mut i = 0;
@@ -97,6 +99,10 @@ pub async fn emit_transactions_with_cluster(
         client,
     );
 
+    info!(
+        "Starting transaction emitter in mode {:?} for duration {:?} with transaction mix per phase {:?}",
+        emitter_mode, duration, transaction_mix_per_phase
+    );
     let mut emit_job_request =
         EmitJobRequest::new(cluster.all_instances().map(Instance::rest_client).collect())
             .mode(emitter_mode)
@@ -187,6 +193,10 @@ pub async fn emit_transactions_with_cluster(
         emit_job_request = emit_job_request.skip_funding_accounts();
     }
 
+    info!(
+        "Starting emit job with request: {:?}",
+        emit_job_request.clone()
+    );
     let coin_source_account = std::sync::Arc::new(coin_source_account);
     let stats = emitter
         .emit_txn_for_with_stats(
