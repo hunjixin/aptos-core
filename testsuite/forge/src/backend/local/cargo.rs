@@ -187,41 +187,7 @@ where
     let target_directory = target_directory.as_ref();
     let directory = directory.as_ref();
 
-    let mut args = cargo_build_common_args();
-    // build the aptos-node package directly to avoid feature unification issues
-    args.push("--package=aptos-node");
-    info!("Compiling with cargo args: {:?}", args);
-    let output = Command::new("cargo")
-        .current_dir(directory)
-        .env("CARGO_TARGET_DIR", target_directory)
-        .args(&args)
-        .output()
-        .context("Failed to build aptos-node")?;
-
-    if output.status.success() {
-        let bin_path = target_directory.join(format!(
-            "{}/{}{}",
-            if use_release() { "release" } else { "debug" },
-            "aptos-node",
-            env::consts::EXE_SUFFIX
-        ));
-        if !bin_path.exists() {
-            bail!(
-                "Can't find binary aptos-node at expected path {:?}",
-                bin_path
-            );
-        }
-        info!("Local swarm node binary path: {:?}", bin_path);
-        Ok(bin_path)
-    } else {
-        io::stderr().write_all(&output.stderr)?;
-
-        bail!(
-            "Failed to build aptos-node: 'cd {} && CARGO_TARGET_DIR={} cargo build --bin=aptos-node",
-            directory.display(),
-            target_directory.display(),
-        );
-    }
+    Ok(target_directory.join("release/aptos-node"))
 }
 
 fn checkout_revision(metadata: &Metadata, revision: &str, to: &Path) -> Result<()> {
